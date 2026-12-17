@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>인천국제공항 운항정보 전광판</title>
+    <style>
+        /* 기본 스타일 리셋 및 폰트 설정 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* 메인 컨테이너 */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background-color: #1e293b;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            border: 1px solid #334155;
+        }
+
+        /* 헤더 영역 */
+        .header {
+            background: linear-gradient(135deg, #1e40af, #1e3a8a);
+            padding: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #2563eb;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-info {
+            text-align: right;
+        }
+
+        .clock {
+            font-size: 18px;
+            font-weight: bold;
+            color: #38bdf8;
+        }
+
+        /* 컨트롤러 (버튼 영역) */
+        .controls {
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            background-color: #1e293b;
+            border-bottom: 1px solid #334155;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-tab {
+            background-color: #334155;
+            color: #94a3b8;
+        }
+
+        .btn-tab.active {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .btn-refresh {
+            background-color: #059669;
+            color: white;
+        }
+
+        .btn-refresh:hover {
+            background-color: #047857;
+        }
+
+        /* 테이블 영역 */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background-color: #0f172a;
+            color: #94a3b8;
+            font-weight: 600;
+            padding: 16px 24px;
+            font-size: 14px;
+            border-bottom: 1px solid #334155;
+        }
+
+        td {
+            padding: 16px 24px;
+            border-bottom: 1px solid #334155;
+            font-size: 15px;
+        }
+
+        tr:hover {
+            background-color: #243249;
+        }
+
+        /* 항공편 상태 스타일 */
+        .status {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .status-ontime { background-color: #065f46; color: #34d399; }
+        .status-delayed { background-color: #78350f; color: #fbbf24; }
+        .status-landed { background-color: #1e3a8a; color: #60a5fa; }
+        .status-departed { background-color: #581c87; color: #c084fc; }
+
+        .type-badge {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        .type-departure { background-color: #ef4444; color: white; }
+        .type-arrival { background-color: #3b82f6; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>✈️ 인천국제공항 운항정보</h1>
+        <div class="header-info">
+            <div class="clock" id="live-clock">0000-00-00 00:00:00</div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="tab-buttons">
+            <button class="btn btn-tab active" onclick="filterData('ALL', this)">전체 보기</button>
+            <button class="btn btn-tab" onclick="filterData('출발', this)">출발 편</button>
+            <button class="btn btn-tab" onclick="filterData('도착', this)">도착 편</button>
+        </div>
+        <button class="btn btn-refresh" onclick="refreshData()">🔄 정보 새로고침</button>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>구분</th>
+                    <th>시간</th>
+                    <th>항공사</th>
+                    <th>항공편명</th>
+                    <th>목적지/출발지</th>
+                    <th>탑승구</th>
+                    <th>상태</th>
+                </tr>
+            </thead>
+            <tbody id="flight-data">
+                </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // 가상 항공 데이터 생성
+    const airlines = ['대한항공', '아시아나항공', '제주항공', '진에어', '티웨이항공', '에어서울', '싱가포르항공', '에미레이트항공'];
+    const flightCodes = ['KE', 'OZ', '7C', 'LJ', 'TW', 'RS', 'SQ', 'EK'];
+    const cities = ['도쿄/나리타', '오사카/간사이', '방콕', '다낭', '싱가포르', '홍콩', '로스앤젤레스', '파리/샤를드골', '런던/히드로', '시드니'];
+    
+    function generateRandomFlight(type) {
+        const randIndex = Math.floor(Math.random() * airlines.length);
+        const cityIndex = Math.floor(Math.random() * cities.length);
+        
+        // 시간 생성 (현재 시간 기준 전후 3시간)
+        const now = new Date();
+        const offsetMinutes = Math.floor(Math.random() * 360) - 180;
+        now.setMinutes(now.getMinutes() + offsetMinutes);
+        const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+
+        // 상태 설정
+        let status = '정시';
+        let statusClass = 'status-ontime';
+        const randStatus = Math.random();
+
+        if (type === '출발') {
+            if (offsetMinutes < 0) {
+                status = '출발완료';
+                statusClass = 'status-departed';
+            } else if (randStatus > 0.85) {
+                status = '지연';
+                statusClass = 'status-delayed';
+            }
+        } else {
+            if (offsetMinutes < 0) {
+                status = '도착완료';
+                statusClass = 'status-landed';
+            } else if (randStatus > 0.85) {
+                status = '지연';
+                statusClass = 'status-delayed';
+            }
+        }
+
+        return {
+            type: type,
+            time: timeStr,
+            airline: airlines[randIndex],
+            flightNo: flightCodes[randIndex] + Math.floor(100 + Math.random() * 900),
+            city: cities[cityIndex],
+            gate: Math.floor(1 + Math.random() * 50) + Math.floor(100 + Math.random() * 150),
+            status: status,
+            statusClass: statusClass
+        };
+    }
+
+    let currentFilter = 'ALL';
+    let allFlights = [];
+
+    // 데이터 초기화 및 갱신 함수
+    function refreshData() {
+        allFlights = [];
+        // 출발 10개, 도착 10개 생성 후 시간순 정렬
+        for (let i = 0; i < 10; i++) allFlights.push(generateRandomFlight('출발'));
+        for (let i = 0; i < 10; i++) allFlights.push(generateRandomFlight('도착'));
+        
+        allFlights.sort((a, b) => a.time.localeCompare(b.time));
+        renderTable();
+    }
+
+    // 테이블 렌더링 함수
+    function renderTable() {
+        const tbody = document.getElementById('flight-data');
+        tbody.innerHTML = '';
+
+        const filtered = allFlights.filter(flight => currentFilter === 'ALL' || flight.type === currentFilter);
+
+        filtered.forEach(flight => {
+            const typeBadge = flight.type === '출발' ? 'type-departure' : 'type-arrival';
+            const row = `
+                <tr>
+                    <td><span class="type-badge ${typeBadge}">${flight.type}</span></td>
+                    <td style="font-weight: bold; color: #f1f5f9;">${flight.time}</td>
+                    <td>${flight.airline}</td>
+                    <td style="color: #38bdf8; font-weight: 600;">${flight.flightNo}</td>
+                    <td>${flight.city}</td>
+                    <td>${flight.gate}번</td>
+                    <td><span class="status ${flight.statusClass}">${flight.status}</span></td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        });
+    }
+
+    // 필터 변경 함수
+    function filterData(type, element) {
+        currentFilter = type;
+        
+        // 버튼 활성화 클래스 변경
+        const buttons = document.querySelectorAll('.btn-tab');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        element.classList.add('active');
+
+        renderTable();
+    }
+
+    // 실시간 시계 기능
+    function updateClock() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        
+        document.getElementById('live-clock').innerText = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+    }
+
+    // 초기 실행
+    refreshData();
+    updateClock();
+    setInterval(updateClock, 1000); // 1초마다 시계 업데이트
+</script>
+
+</body>
+</html>

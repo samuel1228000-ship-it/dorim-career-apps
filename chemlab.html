@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>가상 화학 실험실 (Virtual Chem Lab)</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-color: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --success-color: #4ade80;
+            --beaker-water: rgba(14, 165, 233, 0.15);
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            transition: background-color 0.15s ease;
+        }
+
+        .lab-container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            color: var(--accent-color);
+            margin: 0 0 10px 0;
+            font-weight: 700;
+        }
+
+        header p {
+            color: var(--text-muted);
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .experiment-zone {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .select-box {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            padding-left: 4px;
+        }
+
+        select {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border: 2px solid var(--border-color);
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            outline: none;
+            width: 100%;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+
+        select:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        .btn-mix {
+            width: 100%;
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 32px;
+        }
+
+        .btn-mix:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .result-panel {
+            background-color: rgba(15, 23, 42, 0.6);
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid var(--border-color);
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+            position: relative;
+        }
+
+        .visual-display {
+            width: 200px;
+            height: 160px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            position: relative;
+        }
+
+        .beaker {
+            width: 100px;
+            height: 130px;
+            border: 4px solid #cbd5e1;
+            border-top: none;
+            border-radius: 0 0 20px 20px;
+            position: relative;
+            background-color: transparent;
+            overflow: hidden;
+            z-index: 10;
+        }
+
+        .beaker::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 110px;
+            height: 8px;
+            background-color: #cbd5e1;
+            border-radius: 4px;
+            z-index: 11;
+        }
+
+        .liquid {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            background-color: var(--beaker-water);
+            transition: height 0.5s ease, background-color 0.3s ease;
+        }
+
+        .sediment-effect {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 25px;
+            background-color: #f1f5f9;
+            border-radius: 40% 40% 0 0;
+            display: none;
+        }
+
+        .bubbles-effect {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            top: 0;
+            background-image: radial-gradient(circle, #fff 15%, transparent 20%), radial-gradient(circle, #fff 15%, transparent 20%);
+            background-size: 16px 16px;
+            background-position: 0 0, 8px 8px;
+            display: none;
+            animation: bubbleUp 0.5s infinite linear;
+        }
+
+        @keyframes bubbleUp {
+            0% { transform: translateY(15px); opacity: 0; }
+            50% { opacity: 0.7; }
+            100% { transform: translateY(-25px); opacity: 0; }
+        }
+
+        .fire-effect {
+            position: absolute;
+            bottom: 30px;
+            width: 55px;
+            height: 55px;
+            background: radial-gradient(circle, #f97316 20%, #ef4444 60%, transparent 100%);
+            border-radius: 50% 50% 20% 50%;
+            transform: rotate(-45deg);
+            display: none;
+            z-index: 15;
+            animation: flameFlicker 0.15s infinite alternate;
+        }
+
+        @keyframes flameFlicker {
+            0% { transform: rotate(-45deg) scale(0.95); }
+            100% { transform: rotate(-45deg) scale(1.15); }
+        }
+
+        .explosion-effect {
+            position: absolute;
+            bottom: 20px;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: none;
+            z-index: 20;
+        }
+
+        .explosion-active {
+            display: block;
+            animation: explode 0.4s ease-out forwards;
+        }
+
+        @keyframes explode {
+            0% { transform: scale(0.1); opacity: 1; }
+            50% { transform: scale(1.2); filter: blur(1px); }
+            100% { transform: scale(1.4); opacity: 0; }
+        }
+
+        .solid-matter {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 55px;
+            height: 45px;
+            border-radius: 8px;
+            background-color: #64748b;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #fff;
+            text-align: center;
+            padding: 4px;
+            box-sizing: border-box;
+            z-index: 12;
+            transition: all 0.3s ease;
+        }
+
+        .result-text-area {
+            width: 100%;
+            text-align: center;
+        }
+
+        .result-success h3 {
+            color: var(--success-color);
+            margin: 0 0 12px 0;
+            font-size: 1.3rem;
+        }
+
+        .chemical-equation {
+            background: var(--bg-color);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 12px 0;
+            border-left: 4px solid var(--success-color);
+            display: inline-block;
+        }
+
+        .description {
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin: 0;
+            font-size: 0.95rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+
+<div class="lab-container">
+    <header>
+        <h1>🧪 가상 화학 실험실</h1>
+        <p>반응물 두 가지를 선택하여 믹스해 보세요!</p>
+    </header>
+
+    <div class="experiment-zone">
+        <div class="select-box">
+            <label for="reactant1">반응물 A</label>
+            <select id="reactant1">
+                <option value="">-- 선택하세요 --</option>
+                <option value="HCl">염산 (HCl)</option>
+                <option value="AgNO3">질산은 (AgNO3)</option>
+                <option value="CH4">메탄 (CH4)</option>
+                <option value="Fe">철 (Fe)</option>
+                <option value="Cu">구리 (Cu)</option>
+                <option value="Na2CO3">탄산나트륨 (Na2CO3)</option>
+                <option value="NaCl">염화나트륨 (NaCl)</option>
+                <option value="H2O">물 (H2O)</option>
+                <option value="Mg">마그네슘 (Mg)</option>
+                <option value="H2O2">과산화수소 (H2O2)</option>
+                <option value="Ca(OH)2">수산화칼슘 (Ca(OH)2)</option>
+                <option value="Na">나트륨 (Na)</option>
+                <option value="K">칼륨 (K)</option>
+            </select>
+        </div>
+
+        <div class="select-box">
+            <label for="reactant2">반응물 B</label>
+            <select id="reactant2">
+                <option value="">-- 선택하세요 --</option>
+                <option value="NaOH">수산화나트륨 (NaOH)</option>
+                <option value="NaCl">염화나트륨 (NaCl)</option>
+                <option value="O2">산소 (O2)</option>
+                <option value="HCl">염산 (HCl)</option>
+                <option value="H2O">물 (H2O)</option>
+                <option value="Na2CO3">탄산나트륨 (Na2CO3)</option>
+            </select>
+        </div>
+    </div>
+
+    <button class="btn-mix" onclick="runExperiment()">반응시키기 ✨</button>
+
+    <div class="result-panel">
+        <div class="visual-display">
+            <div class="fire-effect" id="effectFire"></div>
+            <div class="explosion-effect" id="effectExplosion"></div>
+            <div class="beaker">
+                <div class="liquid" id="beakerLiquid">
+                    <div class="bubbles-effect" id="effectBubbles"></div>
+                    <div class="sediment-effect" id="effectSediment"></div>
+                </div>
+            </div>
+            <div class="solid-matter" id="effectSolid"></div>
+        </div>
+        
+        <div class="result-text-area" id="resultTextArea">
+            <span style="color: var(--text-muted); font-style: italic;">목록에서 물질을 골라 실험을 시작하세요.</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const reactions = [
+        { r1: "HCl", r2: "NaOH", title: "산-염기 중화 반응", equation: "HCl + NaOH → NaCl + H₂O", desc: "강산인 염산과 강염기인 수산화나트륨이 중화 반응을 일으켜 소금물과 열을 생성합니다.", effect: "neutral" },
+        { r1: "AgNO3", r2: "NaCl", title: "은 이온 침전 반응", equation: "AgNO3 + NaCl → AgCl↓ + NaNO3", desc: "질산은과 염화나트륨이 만나 물에 녹지 않는 하얀색 염화은(AgCl) 앙금을 형성합니다.", effect: "precipitate" },
+        { r1: "CH4", r2: "O2", title: "메탄의 연소 반응", equation: "CH4 + 2O₂ → CO₂ + 2H₂O", desc: "메탄 가스가 산소와 결합하여 격렬하게 연소하며 불꽃과 열을 내뿜습니다.", effect: "burn" },
+        { r1: "Fe", r2: "O2", title: "철의 산화 (부식)", equation: "4Fe + 3O₂ → 2Fe₂O₃", desc: "철이 산소와 천천히 반응하여 표면이 붉은 갈색의 산화철(녹)로 변합니다.", effect: "rust" },
+        { r1: "Cu", r2: "O2", title: "구리의 산화 반응", equation: "2Cu + O₂ → 2CuO", desc: "붉은색 구리가 산소와 만나 가열되면 검은색 산화구리(II)로 변합니다.", effect: "copper_burn" },
+        { r1: "Na2CO3", r2: "HCl", title: "탄산염과 산의 반응", equation: "Na₂CO₃ + 2HCl → 2NaCl + H₂O + CO₂↑", desc: "탄산나트륨에 염산을 가하면 이산화탄소 기체가 발생하며 격렬한 거품이 일어납니다.", effect: "gas" },
+        { r1: "NaCl", r2: "H2O", title: "염화나트륨의 용해 현상", equation: "NaCl + H₂O → NaCl (aq)", desc: "소금 결정이 물 분자 사이로 고르게 섞여 들어가 투명한 수용액이 됩니다.", effect: "dissolve" },
+        { r1: "Mg", r2: "O2", title: "마그네슘의 연소 반응", equation: "2Mg + O₂ → 2MgO", desc: "마그네슘이 산소와 반응하며 강렬한 백색 섬광과 함께 흰색 산화마그네슘 재를 남깁니다.", effect: "mg_burn" },
+        { r1: "Na", r2: "H2O", title: "💥 나트륨과 물의 폭발 반응", equation: "2Na + 2H₂O → 2NaOH + H₂↑", desc: "나트륨이 물과 반응하여 격렬히 녹아 돌며 수소 기체를 만들고 폭발합니다.", effect: "na_explode" },
+        { r1: "K", r2: "H2O", title: "💥 칼륨과 물의 초강력 폭발 반응", equation: "2K + 2H₂O → 2KOH + H₂↑", desc: "칼륨이 물에 닿자마자 보라색 불꽃을 튀기며 나트륨보다 훨씬 더 빠르고 격렬하게 폭발합니다.", effect: "k_explode" },
+        { r1: "Na", r2: "O2", title: "🔥 나트륨의 연소", equation: "4Na + O₂ → 2Na₂O", desc: "나트륨 금속이 산소와 반응하여 노란색 불꽃을 내며 타오르고 하얀 고체를 형성합니다.", effect: "na_burn" },
+        { r1: "K", r2: "O2", title: "🔥 칼륨의 연소", equation: "2K + O₂ → K₂O₂", desc: "칼륨 금속이 산소와 반응하여 특유의 보라색 불꽃을 내뿜으며 격렬히 연소합니다.", effect: "k_burn" },
+        { r1: "Ca(OH)2", r2: "HCl", title: "수산화칼슘 중화 반응", equation: "Ca(OH)₂ + 2HCl → CaCl₂ + 2H₂O", desc: "염기성을 띤 수산화칼슘이 염산과 만나 반응하면서 열을 내고 투명한 염화칼슘 수용액이 됩니다.", effect: "neutral_ca" },
+        { r1: "Ca(OH)2", r2: "Na2CO3", title: "탄산칼슘 흰색 앙금 침전 반응", equation: "Ca(OH)₂ + Na₂CO₃ → CaCO₃↓ + 2NaOH", desc: "수산화칼슘 수용액 속 칼슘 이온이 탄산나트륨의 탄산 이온과 반응하여 하얀 탄산칼슘 앙금을 형성합니다.", effect: "precipitate" }
+    ];
+
+    function clearEffects() {
+        document.body.style.backgroundColor = 'var(--bg-color)';
+        document.getElementById('beakerLiquid').style.height = '0%';
+        document.getElementById('beakerLiquid').style.backgroundColor = 'var(--beaker-water)';
+        document.getElementById('effectSediment').style.display = 'none';
+        document.getElementById('effectBubbles').style.display = 'none';
+        document.getElementById('effectFire').style.display = 'none';
+        
+        const explosion = document.getElementById('effectExplosion');
+        explosion.classList.remove('explosion-active');
+
+        const solid = document.getElementById('effectSolid');
+        solid.style.display = 'none';
+        solid.style.backgroundColor = '#64748b';
+        solid.innerText = '';
+    }
+
+    function triggerFlash(color) {
+        document.body.style.backgroundColor = color;
+        setTimeout(() => {
+            document.body.style.backgroundColor = 'var(--bg-color)';
+        }, 120);
+    }
+
+    function runExperiment() {
+        try {
+            const r1 = document.getElementById('reactant1').value;
+            const r2 = document.getElementById('reactant2').value;
+            const txtArea = document.getElementById('resultTextArea');
+
+            clearEffects();
+
+            if (!r1 || !r2) {
+                txtArea.innerHTML = `<span style="color: #ef4444; font-weight: bold;">⚠️ 오류: 반응물 두 가지를 모두 선택해주세요!</span>`;
+                return;
+            }
+
+            const match = reactions.find(rx => 
+                (rx.r1 === r1 && rx.r2 === r2) || (rx.r1 === r2 && rx.r2 === r1)
+            );
+
+            const liquid = document.getElementById('beakerLiquid');
+            const solid = document.getElementById('effectSolid');
+            const fire = document.getElementById('effectFire');
+            const explosion = document.getElementById('effectExplosion');
+
+            if (match) {
+                if (!["burn", "rust", "copper_burn", "mg_burn", "na_burn", "k_burn"].includes(match.effect)) {
+                    liquid.style.height = '75%';
+                }
+
+                switch(match.effect) {
+                    case "neutral":
+                        liquid.style.backgroundColor = 'rgba(139, 92, 246, 0.5)';
+                        break;
+                    case "neutral_ca":
+                        liquid.style.backgroundColor = 'rgba(14, 165, 233, 0.4)';
+                        break;
+                    case "precipitate":
+                        liquid.style.backgroundColor = 'rgba(241, 245, 249, 0.3)';
+                        document.getElementById('effectSediment').style.display = 'block';
+                        break;
+                    case "burn":
+                        fire.style.display = 'block';
+                        fire.style.background = 'radial-gradient(circle, #f97316 20%, #ef4444 60%, transparent 100%)';
+                        break;
+                    case "rust":
+                        solid.style.display = 'flex';
+                        solid.innerText = 'Fe';
+                        setTimeout(() => {
+                            solid.style.backgroundColor = '#b91c1c';
+                            solid.innerText = '산화철';
+                        }, 150);
+                        break;
+                    case "copper_burn":
+                        solid.style.display = 'flex';
+                        solid.style.backgroundColor = '#b45309';
+                        solid.innerText = 'Cu';
+                        fire.style.display = 'block';
+                        setTimeout(() => {
+                            solid.style.backgroundColor = '#1e293b';
+                            solid.innerText = 'CuO';
+                        }, 200);
+                        break;
+                    case "gas":
+                        liquid.style.backgroundColor = 'rgba(56, 189, 248, 0.2)';
+                        document.getElementById('effectBubbles').style.display = 'block';
+                        break;
+                    case "dissolve":
+                        liquid.style.backgroundColor = 'rgba(56, 189, 248, 0.3)';
+                        break;
+                    case "mg_burn":
+                        solid.style.display = 'flex';
+                        solid.style.backgroundColor = '#e2e8f0';
+                        solid.innerText = 'Mg';
+                        fire.style.display = 'block';
+                        fire.style.background = 'radial-gradient(circle, #fff 40%, #e0f2fe 80%, transparent)';
+                        triggerFlash('#f1f5f9');
+                        setTimeout(() => {
+                            solid.style.backgroundColor = '#f8fafc';
+                            solid.innerText = 'MgO';
+                        }, 200);
+                        break;
+                    case "na_explode":
+                        liquid.style.height = '75%';
+                        liquid.style.backgroundColor = 'rgba(244, 63, 94, 0.5)';
+                        document.getElementById('effectBubbles').style.display = 'block';
+                        explosion.style.background = 'radial-gradient(circle, #fff 10%, #f59e0b 40%, #ef4444 70%, transparent 100%)';
+                        explosion.classList.add('explosion-active');
+                        triggerFlash('#f59e0b');
+                        break;
+                    case "k_explode":
+                        liquid.style.height = '75%';
+                        liquid.style.backgroundColor = 'rgba(168, 85, 247, 0.5)';
+                        document.getElementById('effectBubbles').style.display = 'block';
+                        explosion.style.background = 'radial-gradient(circle, #fff 10%, #d946ef 50%, #7c3aed 80%, transparent 100%)';
+                        explosion.classList.add('explosion-active');
+                        triggerFlash('#c084fc');
+                        break;
+                    case "na_burn":
+                        solid.style.display = 'flex';
+                        solid.innerText = 'Na';
+                        fire.style.display = 'block';
+                        fire.style.background = 'radial-gradient(circle, #fff 20%, #eab308 60%, transparent 100%)';
+                        setTimeout(() => {
+                            solid.style.backgroundColor = '#f1f5f9';
+                            solid.innerText = 'Na₂O';
+                        }, 200);
+                        break;
+                    case "k_burn":
+                        solid.style.display = 'flex';
+                        solid.innerText = 'K';
+                        fire.style.display = 'block';
+                        fire.style.background = 'radial-gradient(circle, #fff 20%, #a855f7 60%, transparent 100%)';
+                        setTimeout(() => {
+                            solid.style.backgroundColor = '#e2e8f0';
+                            solid.innerText = 'K₂O₂';
+                        }, 200);
+                        break;
+                }
+
+                txtArea.innerHTML = `
+                    <div class="result-success">
+                        <h3>🎉 ${match.title}</h3>
+                        <div class="chemical-equation">${match.equation}</div>
+                        <p class="description">${match.desc}</p>
+                    </div>
+                `;
+            } else {
+                liquid.style.height = '60%';
+                liquid.style.backgroundColor = 'rgba(148, 163, 184, 0.2)';
+                
+                txtArea.innerHTML = `
+                    <div class="result-success" style="filter: grayscale(0.6);">
+                        <h3 style="color: #94a3b8;">⚠️ 화학 반응 없음</h3>
+                        <div class="chemical-equation" style="border-left-color: #64748b;">${r1} + ${r2} → 조합 반응 없음</div>
+                        <p class="description">선택하신 두 물질은 일반적인 조건에서 화학 반응을 일으키지 않습니다. 다른 조합을 테스트해 보세요!</p>
+                    </div>
+                `;
+            }
+        } catch(e) {
+            alert("실험 장치 오류 발생: 메모장 저장 시 인코딩을 UTF-8로 지정했는지 확인해 주세요.");
+        }
+    }
+</script>
+</body>
+</html>

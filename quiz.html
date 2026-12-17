@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>과학/실험 퀴즈 탐구 프로그램</title>
+  <style>
+    :root {
+      --bg: #f7fbff;
+      --bg2: #eef8ff;
+      --card: rgba(255,255,255,0.92);
+      --text: #1f2a44;
+      --muted: #5f6b84;
+      --primary: #4f7cff;
+      --primary2: #7b5cff;
+      --good: #20a56a;
+      --bad: #e25b5b;
+      --line: rgba(79, 124, 255, 0.15);
+      --shadow: 0 18px 48px rgba(58, 82, 140, 0.14);
+      --radius: 24px;
+      --hero1: rgba(79,124,255,0.98);
+      --hero2: rgba(123,92,255,0.96);
+      --page-bg: radial-gradient(circle at top left, #ffffff 0%, var(--bg) 35%, #effdfb 65%, #f8f4ff 100%);
+    }
+
+    body[data-theme="dark"] {
+      --bg: #0c1220;
+      --bg2: #10192d;
+      --card: rgba(16, 25, 45, 0.92);
+      --text: #eef3ff;
+      --muted: #a9b3cc;
+      --primary: #7ea1ff;
+      --primary2: #9c7cff;
+      --good: #4dd59b;
+      --bad: #ff7a7a;
+      --line: rgba(126, 161, 255, 0.18);
+      --shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+      --hero1: rgba(49,84,173,0.98);
+      --hero2: rgba(111,82,181,0.96);
+      --page-bg: radial-gradient(circle at top left, #111a33 0%, #0c1220 40%, #0f1d1c 68%, #16102a 100%);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background: var(--page-bg);
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 30px;
+      padding: 30px;
+      color: white;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      animation: floatIn 0.8s ease both;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      filter: blur(1px);
+    }
+
+    .hero::before { width: 200px; height: 200px; right: -50px; top: -60px; }
+    .hero::after { width: 140px; height: 140px; left: -35px; bottom: -35px; }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 42px);
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 820px;
+      line-height: 1.7;
+      opacity: 0.95;
+      font-size: 16px;
+    }
+
+    .tags {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      position: relative;
+      z-index: 1;
+      align-items: center;
+    }
+
+    .theme-toggle {
+      margin-left: auto;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      background: rgba(255,255,255,0.92);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    body[data-theme="dark"] .theme-toggle {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid rgba(126,161,255,0.2);
+    }
+    .theme-toggle:hover { transform: translateY(-1px); }
+
+    .tag {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(8px);
+      font-size: 14px;
+      color: white;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero.card {
+      background: linear-gradient(135deg, var(--hero1), var(--hero2));
+      color: white;
+      border: 0;
+    }
+
+    .panel {
+      padding: 22px;
+      animation: fadeUp 0.7s ease both;
+    }
+
+    .quiz-box {
+      padding: 22px;
+      display: grid;
+      gap: 14px;
+      animation: fadeUp 0.75s ease both;
+    }
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .objects {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .obj {
+      animation: cardPop 0.45s ease both;
+    
+    
+      border: 1px solid rgba(79,124,255,0.12);
+      border-radius: 20px;
+      padding: 12px;
+      background: linear-gradient(180deg, #ffffff, #f8fbff);
+      box-shadow: 0 10px 22px rgba(57, 79, 136, 0.08);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      text-align: left;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .obj:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 26px rgba(57, 79, 136, 0.14);
+      border-color: rgba(79,124,255,0.28);
+    }
+    .obj.active {
+      outline: 3px solid rgba(79,124,255,0.18);
+      background: linear-gradient(180deg, #eef3ff, #ffffff);
+    }
+
+    .photo {
+      width: 100%;
+      height: 92px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #f2f6ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .obj strong {
+      display: block;
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+    .obj span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .quiz-box {
+      padding: 22px;
+      display: grid;
+      gap: 14px;
+      animation: fadeUp 0.75s ease both;
+    }
+
+    .quiz-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .quiz-head h3 {
+      margin: 0;
+      font-size: 20px;
+    }
+    .score {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(32, 165, 106, 0.12);
+      color: #0f6b43;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .question {
+      font-size: 18px;
+      line-height: 1.7;
+      padding: 16px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #ffffff, #f9fcff);
+      border: 1px solid rgba(79,124,255,0.14);
+      min-height: 90px;
+      display: flex;
+      align-items: center;
+    }
+
+    .choices {
+      display: grid;
+      gap: 10px;
+    }
+    .choice {
+      width: 100%;
+      border: 1px solid rgba(79,124,255,0.16);
+      background: white;
+      border-radius: 16px;
+      padding: 14px 16px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 15px;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .choice:hover { transform: translateY(-1px); }
+    .choice.correct { background: rgba(32,165,106,0.12); border-color: rgba(32,165,106,0.32); }
+    .choice.wrong { background: rgba(226,91,91,0.12); border-color: rgba(226,91,91,0.32); }
+    .choice:disabled { cursor: not-allowed; opacity: 0.95; }
+
+    .result {
+      min-height: 70px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(79,124,255,0.08);
+      border: 1px dashed rgba(79,124,255,0.22);
+      line-height: 1.7;
+    }
+    .result strong { display: block; margin-bottom: 4px; }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(135deg, var(--primary), var(--primary2)); color: white; }
+    .btn.ghost { background: white; color: var(--text); border: 1px solid rgba(79,124,255,0.18); }
+
+    .info-grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .info {
+      animation: fadeUp 0.6s ease both;
+    
+      padding: 18px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(245,249,255,0.98));
+      border: 1px solid rgba(79,124,255,0.12);
+    }
+    .info h4 { margin: 0 0 8px; font-size: 17px; }
+    .info p { margin: 0; color: var(--muted); line-height: 1.65; font-size: 14px; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes floatIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes cardPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .footer {
+      margin-top: 18px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+      padding-bottom: 8px;
+    }
+
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+      .objects, .info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 620px) {
+      .wrap { padding: 14px; }
+      .hero, .panel, .quiz-box { padding: 18px; }
+      .objects, .info-grid { grid-template-columns: 1fr; }
+      .quiz-head { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero card">
+      <h1>숨은 과학 원리 퀴즈 탐구실</h1>
+      <p>
+        학교나 집에서 볼 수 있는 물건을 클릭하면, 그 안에 숨어 있는 과학 원리를 사진과 함께 퀴즈로 맞혀볼 수 있어요.
+        정답을 고르면 바로 해설이 나오고, 점수도 올라가는 재미있는 탐구 프로그램입니다.
+      </p>
+      <div class="tags">
+        <div class="tag">🔬 과학 / 실험</div>
+        <div class="tag">🧠 퀴즈형 학습</div>
+        <div class="tag">🖼️ 사진 포함</div>
+        <div class="tag">📊 점수 기능</div>
+        <div class="tag">✨ 밝고 깔끔한 디자인</div>
+        <button class="theme-toggle" id="themeToggle" type="button">🌙 다크 모드</button>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card panel">
+        <h2>1. 물건을 클릭해 보세요</h2>
+        <div class="sub">학교나 집에서 흔히 볼 수 있는 물건들로 구성했어요. 사진을 보고, 원리를 추측해 보세요.</div>
+        <div class="objects" id="objects"></div>
+      </div>
+
+      <div class="card quiz-box">
+        <div class="quiz-head">
+          <h3 id="quizTitle">문제를 선택해 주세요</h3>
+          <div class="score" id="scoreText">점수 0점</div>
+        </div>
+
+        <div class="question" id="questionBox">
+          왼쪽에서 물건을 하나 클릭하면 퀴즈가 시작됩니다.
+        </div>
+
+        <div class="choices" id="choicesBox"></div>
+
+        <div class="result" id="resultBox">
+          <strong>안내</strong>
+          정답을 맞히면 과학 원리를 쉽고 짧게 설명해 드려요.
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" id="nextBtn">다른 물건 보기</button>
+          <button class="btn ghost" id="resetBtn">점수 초기화</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card panel" style="margin-top:18px;">
+      <h2>2. 탐구 포인트</h2>
+      <div class="info-grid">
+        <div class="info">
+          <h4>관찰하기</h4>
+          <p>물건의 생김새와 쓰임을 먼저 보고, 어떤 과학 원리와 연결되는지 생각해 봅니다.</p>
+        </div>
+        <div class="info">
+          <h4>예상하기</h4>
+          <p>정답을 누르기 전에 스스로 이유를 추측해 보면 이해가 더 깊어집니다.</p>
+        </div>
+        <div class="info">
+          <h4>정리하기</h4>
+          <p>정답 해설을 통해 빛, 소리, 힘, 압력, 자기장 같은 개념을 자연스럽게 익힐 수 있습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">메모장에 복사해서 .html로 저장하면 바로 실행할 수 있어요</div>
+  </div>
+
+  <script>
+    function svgData(color1, color2, icon, label) {
+      const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="800" height="440" viewBox="0 0 800 440">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${color1}"/>
+            <stop offset="100%" stop-color="${color2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="440" rx="36" fill="url(#g)"/>
+        <circle cx="680" cy="70" r="90" fill="rgba(255,255,255,0.16)"/>
+        <circle cx="110" cy="360" r="120" fill="rgba(255,255,255,0.12)"/>
+        <text x="400" y="235" text-anchor="middle" font-size="150">${icon}</text>
+        <text x="400" y="330" text-anchor="middle" font-size="44" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif" fill="white" font-weight="700">${label}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    const items = [
+      {
+        emoji: '📱',
+        name: '스마트폰',
+        image: svgData('#6b8cff', '#7b5cff', '📱', '스마트폰'),
+        hint: '화면을 터치하면 왜 바로 반응할까요?',
+        question: '스마트폰 화면이 손가락 터치에 반응하는 주된 원리는 무엇일까요?',
+        choices: [
+          '정전용량 센서가 손가락의 전기적 변화를 감지한다',
+          '카메라가 손가락 사진을 찍어서 인식한다',
+          '자석이 손가락을 끌어당긴다'
+        ],
+        answer: 0,
+        explanation: '스마트폰 터치스크린은 정전용량 센서를 사용해 손가락이 닿을 때 생기는 전기적 변화를 감지합니다.'
+      },
+      {
+        emoji: '🪞',
+        name: '거울',
+        image: svgData('#7cc9ff', '#4f7cff', '🪞', '거울'),
+        hint: '왜 내 모습이 똑같이 보일까요?',
+        question: '거울에 내 모습이 비치는 이유로 가장 알맞은 것은 무엇일까요?',
+        choices: [
+          '빛이 거울 표면에서 반사되기 때문이다',
+          '거울 속에 또 다른 사람이 있기 때문이다',
+          '소리가 반사되기 때문이다'
+        ],
+        answer: 0,
+        explanation: '거울은 빛을 반사합니다. 그래서 내 눈으로 되돌아온 빛이 내 모습처럼 보이게 합니다.'
+      },
+      {
+        emoji: '🌀',
+        name: '선풍기',
+        image: svgData('#54d6c2', '#2ea8ff', '🌀', '선풍기'),
+        hint: '바람은 어떻게 만들어질까요?',
+        question: '선풍기가 바람을 만드는 원리로 가장 적절한 것은 무엇일까요?',
+        choices: [
+          '날개가 공기를 밀어내기 때문이다',
+          '안에서 찬 얼음을 녹이기 때문이다',
+          '빛을 모아서 바람을 만들기 때문이다'
+        ],
+        answer: 0,
+        explanation: '선풍기의 날개가 빠르게 회전하면서 공기를 밀어내기 때문에 바람이 느껴집니다.'
+      },
+      {
+        emoji: '🧻',
+        name: '휴지',
+        image: svgData('#ffd66b', '#ff9f68', '🧻', '휴지'),
+        hint: '물을 잘 빨아들이는 비밀은?',
+        question: '휴지가 물을 잘 흡수하는 이유는 무엇일까요?',
+        choices: [
+          '종이 사이의 작은 틈으로 물이 스며들기 때문이다',
+          '휴지가 물을 기억하기 때문이다',
+          '종이가 스스로 물을 증발시키기 때문이다'
+        ],
+        answer: 0,
+        explanation: '휴지 속 작은 틈으로 물이 스며들어 흡수됩니다. 이를 모세관 현상과 관련지어 볼 수 있습니다.'
+      },
+      {
+        emoji: '🧲',
+        name: '자석',
+        image: svgData('#8d9eff', '#5fd0ff', '🧲', '자석'),
+        hint: '철로 된 물체는 왜 붙을까요?',
+        question: '자석이 철 물체를 끌어당기는 이유는 무엇일까요?',
+        choices: [
+          '자기장이 작용하기 때문이다',
+          '빛이 붙잡아 두기 때문이다',
+          '물이 남아 있기 때문이다'
+        ],
+        answer: 0,
+        explanation: '자석 주변에는 자기장이 있어서 철로 된 물체에 힘을 작용시킵니다.'
+      },
+      {
+        emoji: '🥤',
+        name: '빨대',
+        image: svgData('#7ae0c8', '#64a8ff', '🥤', '빨대'),
+        hint: '음료를 빨아올릴 때 무슨 일이 생길까요?',
+        question: '빨대로 음료를 마실 수 있는 가장 중요한 이유는 무엇일까요?',
+        choices: [
+          '입 안의 압력을 낮춰 액체가 올라오게 하기 때문이다',
+          '빨대가 음료를 끌어당기기 때문이다',
+          '음료가 스스로 점프하기 때문이다'
+        ],
+        answer: 0,
+        explanation: '빨대를 빨면 입 안의 압력이 낮아지고, 바깥의 기압 차이 때문에 액체가 올라옵니다.'
+      }
+    ];
+
+    const objectsEl = document.getElementById('objects');
+    const titleEl = document.getElementById('quizTitle');
+    const questionEl = document.getElementById('questionBox');
+    const choicesEl = document.getElementById('choicesBox');
+    const resultEl = document.getElementById('resultBox');
+    const scoreText = document.getElementById('scoreText');
+    const nextBtn = document.getElementById('nextBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const themeToggle = document.getElementById('themeToggle');
+
+    let currentIndex = -1;
+    let score = 0;
+    let answered = false;
+    let autoNextTimer = null;
+    let solvedCount = 0;
+    const maxQuestions = 10;
+
+    function applyTheme(theme) {
+      document.body.dataset.theme = theme;
+      localStorage.setItem('scienceQuizTheme', theme);
+      themeToggle.textContent = theme === 'dark' ? '☀️ 밝은 모드' : '🌙 다크 모드';
+    }
+
+    function renderObjects() {
+      objectsEl.innerHTML = '';
+      items.forEach((item, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'obj';
+        btn.innerHTML = `
+          <div class="photo"><img src="${item.image}" alt="${item.name} 사진"></div>
+          <strong>${item.name}</strong>
+          <span>${item.hint}</span>
+        `;
+        btn.addEventListener('click', () => loadQuiz(index));
+        objectsEl.appendChild(btn);
+      });
+    }
+
+    function setActiveObject(index) {
+      document.querySelectorAll('.obj').forEach((el, i) => {
+        el.classList.toggle('active', i === index);
+      });
+    }
+
+    function loadQuiz(index) {
+      currentIndex = index;
+      answered = false;
+      const item = items[index];
+      setActiveObject(index);
+
+      titleEl.textContent = `${item.emoji} ${item.name} 퀴즈`;
+      questionEl.textContent = item.question;
+      resultEl.innerHTML = '<strong>문제</strong>보기 중에서 가장 알맞은 답을 골라보세요.';
+      choicesEl.innerHTML = '';
+
+      item.choices.forEach((choice, choiceIndex) => {
+        const button = document.createElement('button');
+        button.className = 'choice';
+        button.textContent = `${choiceIndex + 1}. ${choice}`;
+        button.addEventListener('click', () => checkAnswer(choiceIndex, button));
+        choicesEl.appendChild(button);
+      });
+    }
+
+    function loadRandomQuiz(excludeIndex = -1) {
+      let nextIndex = Math.floor(Math.random() * items.length);
+      if (items.length > 1) {
+        while (nextIndex === excludeIndex) {
+          nextIndex = Math.floor(Math.random() * items.length);
+        }
+      }
+      loadQuiz(nextIndex);
+    }
+
+    function finishGame() {
+      titleEl.textContent = '퀴즈 종료!';
+      questionEl.textContent = `총 ${maxQuestions}문제를 모두 완료했어요!`;
+      choicesEl.innerHTML = '';
+      resultEl.innerHTML = `<strong>최종 점수</strong>${score}점을 획득했습니다! 다시 시작 버튼으로 새로 시작할 수 있어요.`;
+      document.querySelectorAll('.obj').forEach(el => el.classList.remove('active'));
+    }
+
+    function checkAnswer(choiceIndex, clickedButton) {
+      if (answered || currentIndex < 0) return;
+      answered = true;
+
+      const item = items[currentIndex];
+      const allChoices = [...document.querySelectorAll('.choice')];
+      allChoices.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === item.answer) btn.classList.add('correct');
+      });
+
+      solvedCount++;
+
+      if (choiceIndex === item.answer) {
+        clickedButton.classList.add('correct');
+        score += 10;
+        scoreText.textContent = `점수 ${score}점 | ${solvedCount}/${maxQuestions}문제`;
+        resultEl.innerHTML = `<strong>정답!</strong>${item.explanation}`;
+      } else {
+        clickedButton.classList.add('wrong');
+        scoreText.textContent = `점수 ${score}점 | ${solvedCount}/${maxQuestions}문제`;
+        resultEl.innerHTML = `<strong>아쉬워요!</strong>정답은 ${item.answer + 1}번입니다. ${item.explanation}`;
+      }
+
+      clearTimeout(autoNextTimer);
+
+      if (solvedCount >= maxQuestions) {
+        autoNextTimer = setTimeout(() => {
+          finishGame();
+        }, 1800);
+      } else {
+        autoNextTimer = setTimeout(() => {
+          loadRandomQuiz(currentIndex);
+        }, 1800);
+      }
+    }
+
+    nextBtn.addEventListener('click', () => {
+      loadRandomQuiz(currentIndex);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      clearTimeout(autoNextTimer);
+      score = 0;
+      solvedCount = 0;
+      scoreText.textContent = `점수 0점 | 0/${maxQuestions}문제`;
+      currentIndex = -1;
+      answered = false;
+      titleEl.textContent = '문제를 선택해 주세요';
+      questionEl.textContent = '왼쪽에서 물건을 하나 클릭하면 퀴즈가 시작됩니다.';
+      choicesEl.innerHTML = '';
+      resultEl.innerHTML = '<strong>안내</strong>정답을 맞히면 과학 원리를 쉽고 짧게 설명해 드려요.';
+      document.querySelectorAll('.obj').forEach(el => el.classList.remove('active'));
+    });
+
+    const savedTheme = localStorage.getItem('scienceQuizTheme') || 'light';
+    applyTheme(savedTheme);
+
+    themeToggle.addEventListener('click', () => {
+      const current = document.body.dataset.theme === 'dark' ? 'dark' : 'light';
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    });
+
+    renderObjects();
+  </script>
+</body>
+</html>

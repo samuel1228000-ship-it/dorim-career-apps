@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>쉬운 회로 세상 - 전기공학 입문</title>
+    <style>
+        /* 기본 스타일 리셋 및 폰트 설정 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            margin-bottom: 0.5rem;
+            font-size: 2.5rem;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* 소개 및 비유 섹션 */
+        .intro-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .intro-section h2 {
+            color: #1e3c72;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #2a5298;
+            padding-bottom: 0.5rem;
+        }
+
+        /* 3대 요소 카드 레이아웃 */
+        .components-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            border-top: 5px solid #1e3c72;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            font-size: 1.3rem;
+        }
+
+        .card.voltage { border-top-color: #e74c3c; } /* 빨강 - 전압 */
+        .card.current { border-top-color: #f1c40f; } /* 노랑 - 전류 */
+        .card.resistance { border-top-color: #2ecc71; } /* 초록 - 저항 */
+
+        .card .badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            font-size: 0.8rem;
+            border-radius: 20px;
+            color: white;
+            margin-left: auto;
+        }
+
+        .voltage .badge { background-color: #e74c3c; }
+        .current .badge { background-color: #f1c40f; color: #333; }
+        .resistance .badge { background-color: #2ecc71; }
+
+        /* 수조 비유 테이블 */
+        .analogy-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .analogy-table th, .analogy-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .analogy-table th {
+            background-color: #2a5298;
+            color: white;
+        }
+
+        .analogy-table tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        /* 추천 링크 버튼 */
+        .sim-button {
+            display: inline-block;
+            background-color: #1e3c72;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-top: 1rem;
+            transition: background-color 0.2s;
+        }
+
+        .sim-button:hover {
+            background-color: #2a5298;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: #777;
+            font-size: 0.9rem;
+            margin-top: 3rem;
+            border-top: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>⚡ 쉬운 회로 세상 ⚡</h1>
+        <p>전기공학의 첫걸음, 눈으로 이해하는 회로의 기본</p>
+    </header>
+
+    <div class="container">
+        
+        <section class="intro-section">
+            <h2>1. 회로(Circuit)란 무엇일까요?</h2>
+            <p>
+                회로는 전기가 흐를 수 있도록 연결된 <strong>'닫힌 길'</strong>을 말합니다. 
+                집에서 전등 스위치를 켜면 불이 들어오는 이유도, 전기가 흐를 수 있는 완벽한 길(회로)이 연결되었기 때문입니다.
+                중간에 길이 끊어지면 전기는 흐르지 않아요!
+            </p>
+        </section>
+
+        <section class="intro-section">
+            <h2>2. 회로를 움직이는 3가지 핵심 개념</h2>
+            <p style="margin-bottom: 1.5rem;">전기공학에서 가장 중요한 세 가지 친구들을 소개합니다. 이 세 가지만 알아도 회로의 절반은 이해한 셈입니다!</p>
+            
+            <div class="components-grid">
+                <div class="card voltage">
+                    <h3>🔋 전압 (Voltage) <span class="badge">기호: V / 단위: [V] 볼트</span></h3>
+                    <p>전기를 밀어내는 <strong>압력(힘)</strong>입니다. 전압이 높을수록 전기를 더 강하게 밀어내며, 건전지나 발전기가 이 역할을 합니다.</p>
+                </div>
+                <div class="card current">
+                    <h3>💧 전류 (Current) <span class="badge">기호: I / 단위: [A] 암페어</span></h3>
+                    <p>길을 따라 실제로 흐르는 <strong>전기의 양(흐름)</strong>입니다. 전자가 이동하면서 우리 눈에 보이는 전기에너지를 만들어냅니다.</p>
+                </div>
+                <div class="card resistance">
+                    <h3>🚧 저항 (Resistance) <span class="badge">기호: R / 단위: [Ω] 옴</span></h3>
+                    <p>전기의 흐름을 <strong>방해하는 성질</strong>입니다. 길이 좁거나 장애물이 있으면 지나가기 힘든 것처럼, 전류가 너무 많이 흐르지 않게 조절해 줍니다.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="intro-section">
+            <h2>3. 가장 쉬운 비유: "물 흐름"으로 이해하기</h2>
+            <p>전기는 눈에 보이지 않지만, <strong>배관 속을 흐르는 물</strong>로 생각하면 아주 쉽습니다.</p>
+            
+            <table class="analogy-table">
+                <thead>
+                    <tr>
+                        <th>전기 개념</th>
+                        <th>물(수도) 비유</th>
+                        <th>역할 설명</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>전압 (V)</strong></td>
+                        <td>수압 (물탱크의 높이)</td>
+                        <td>물을 아래로 밀어내는 힘</td>
+                    </tr>
+                    <tr>
+                        <td><strong>전류 (I)</strong></td>
+                        <td>파이프에 흐르는 물의 양</td>
+                        <td>실제로 이동하는 전기 에너지의 양</td>
+                    </tr>
+                    <tr>
+                        <td><strong>저항 (R)</strong></td>
+                        <td>좁은 파이프 / 밸브</td>
+                        <td>물 흐름을 조절하고 막아서 속도를 줄임</td>
+                    </tr>
+                    <tr>
+                        <td><strong>스위치</strong></td>
+                        <td>수도꼭지</td>
+                        <td>길을 열고 닫아 흐름을 제어함</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <blockquote>
+                💡 <strong>옴의 법칙(Ohm's Law):</strong> <br>
+                수압(전압)이 세질수록 물(전류)은 더 세게 흐르고, 파이프(저항)가 좁아질수록 물(전류)은 적게 흐릅니다. <br>
+                이를 공식으로 나타내면 <strong>전압 = 전류 × 저항 ($V = I \times R$)</strong> 이 됩니다!
+            </blockquote>
+        </section>
+
+        <section class="intro-section" style="text-align: center;">
+            <h2>4. 눈으로 직접 회로를 만들어보세요!</h2>
+            <p>이론을 배웠으니, 세계적으로 유명한 무료 시뮬레이터에서 마우스로 전선과 전구를 직접 연결해 보세요.</p>
+            <a href="https://phet.colorado.edu/sims/html/circuit-construction-kit-dc/latest/circuit-construction-kit-dc_all.html?locale=ko" target="_blank" class="sim-button">PhET 회로 짜기 시뮬레이터 열기 🚀</a>
+        </section>
+
+    </div>
+
+    <footer>
+        <p>© 2026 쉬운 회로 세상 - 전기공학에 관심 있는 모든 이들을 위하여</p>
+    </footer>
+
+</body>
+</html>

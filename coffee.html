@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>완벽한 커피 타이머 (열전달 기반)</title>
+    <style>
+        body {
+            font-family: '맑은 고딕', sans-serif;
+            background-color: #f4f1ea;
+            text-align: center;
+            padding: 40px;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            display: inline-block;
+            max-width: 500px;
+            text-align: left;
+        }
+        h2 { text-align: center; }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: inline-block;
+            width: 250px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        input, select {
+            padding: 8px;
+            font-size: 14px;
+            width: 150px;
+        }
+        .btn-center {
+            text-align: center;
+            margin-top: 20px;
+        }
+        button {
+            background-color: #6f4e37;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 12px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { background-color: #5c4033; }
+        #result {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>☕ 열전달 커피 타이머 (심화)</h2>
+        
+        <div class="form-group">
+            <label for="coffeeType">커피 상태:</label>
+            <select id="coffeeType">
+                <option value="hot">뜨거운 커피 (100°C → 60°C)</option>
+                <option value="iced">아이스 커피 (0°C → 10°C)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="roomTemp">현재 방 온도 (°C):</label>
+            <input type="number" id="roomTemp" value="25">
+        </div>
+
+        <div class="form-group">
+            <label for="volume">커피의 양 (ml):</label>
+            <input type="number" id="volume" value="355">
+        </div>
+
+        <div class="form-group">
+            <label for="area">컵의 표면적 (m²):</label>
+            <select id="area">
+                <option value="0.03">톨 사이즈 컵 (약 0.03 m²)</option>
+                <option value="0.04">그란데 사이즈 컵 (약 0.04 m²)</option>
+                <option value="0.05">벤티 사이즈 컵 (약 0.05 m²)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="convection">주변 공기 흐름 (대류 환경):</label>
+            <select id="convection">
+                <option value="10">바람 없는 실내 (자연대류)</option>
+                <option value="30">에어컨/선풍기 약풍 (강제대류 약)</option>
+                <option value="50">선풍기 강풍 (강제대류 강)</option>
+            </select>
+        </div>
+
+        <div class="btn-center">
+            <button onclick="calculateTime()">열역학 공식으로 계산하기</button>
+        </div>
+
+        <div id="result">계산 결과가 여기에 표시됩니다.</div>
+    </div>
+
+    <script>
+        function calculateTime() {
+            var coffeeType = document.getElementById('coffeeType').value;
+            var T_env = parseFloat(document.getElementById('roomTemp').value);
+            
+            // 공학 변수들
+            var volume_ml = parseFloat(document.getElementById('volume').value);
+            var m = volume_ml / 1000; // ml를 kg으로 변환 (물의 밀도 1000kg/m³ 기준)
+            var c_p = 4184; // 물의 비열 (J/kg·°C)
+            var A = parseFloat(document.getElementById('area').value);
+            var h = parseFloat(document.getElementById('convection').value);
+
+            var T_initial, T_target;
+
+            if (coffeeType === 'hot') {
+                T_initial = 100;
+                T_target = 60;
+                if(T_env >= T_target) {
+                    document.getElementById('result').innerText = "방 온도가 너무 높아서 60°C로 식지 않습니다!";
+                    return;
+                }
+            } else {
+                T_initial = 0;
+                T_target = 10;
+                if(T_env <= T_target) {
+                    document.getElementById('result').innerText = "방이 충분히 서늘해서 10°C 이상으로 미지근해지지 않습니다!";
+                    return;
+                }
+            }
+
+            // 냉각 상수 k = (h * A) / (m * c_p) (단위: 1/초)
+            var k = (h * A) / (m * c_p);
+
+            // 시간(초) = -ln((T_target - T_env) / (T_initial - T_env)) / k
+            var tempRatio = (T_target - T_env) / (T_initial - T_env);
+            var timeInSeconds = -Math.log(tempRatio) / k;
+            
+            // 분 단위로 변환 후 소수점 첫째 자리까지 표시
+            var timeInMinutes = (timeInSeconds / 60).toFixed(1);
+
+            if (coffeeType === 'hot') {
+                document.getElementById('result').innerText = "마시기 좋은 온도가 되려면 약 " + timeInMinutes + "분 기다려야 합니다!";
+                document.getElementById('result').style.color = "#d35400";
+            } else {
+                document.getElementById('result').innerText = "약 " + timeInMinutes + "분이 지나면 얼음이 다 녹고 밍밍해집니다!";
+                document.getElementById('result').style.color = "#2980b9";
+            }
+        }
+    </script>
+
+</body>
+</html>
